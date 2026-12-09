@@ -105,8 +105,14 @@ export class TicketingStack extends cdk.Stack {
 
     // Subscriptions
 
+    // Filter event types in the SNS subscription lab (Messaging Lab)
     ticketingTopic.addSubscription(
       new subs.LambdaSubscription(lambdaA, {
+        filterPolicy: {
+          event_type: sns.SubscriptionFilter.stringFilter({
+            allowlist: ["Concert", "Comedy", "Sport"],
+          }),
+        },
       })
     );
 

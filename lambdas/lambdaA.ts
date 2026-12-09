@@ -9,10 +9,10 @@ const ddbDocClient = createDDbDocClient();
 export const handler: SNSHandler = async (event) => {
   console.log("Event ", JSON.stringify(event));
 
-// Loop through the records like in processImage.ts (Messaging Step 02)
+// Loop through the records like in processImage.ts (Messaging Lab)
 for (const record of event.Records) {
 
-  // Read the SNS message and attributes like in addImageMetadata.ts (Messaging Step 06)
+  // Read the SNS message and attributes like in addImageMetadata.ts (Messaging Lab)
   const message: Event = JSON.parse(record.Sns.Message);
   const venueType = record.Sns.MessageAttributes.venue_type.Value.toString() as VenueType;
   const eventType =
@@ -26,7 +26,7 @@ for (const record of event.Records) {
     venueType,
     eventType,
     };
-  // Save the item like in persistImageData.ts (Messaging Step 04)
+  // Save the item like in persistImageData.ts (Messaging Lab)
   await ddbDocClient.send(
     new PutCommand({
       TableName: process.env.TABLE_NAME,
