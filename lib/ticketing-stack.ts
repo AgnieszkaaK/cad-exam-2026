@@ -108,7 +108,13 @@ export class TicketingStack extends cdk.Stack {
         REGION: "eu-north-1",
       },
     });
-
+ // From the SNS Fan out pattern lab
+    const ordersPlacedTopic = new sns.Topic(this, "OrdersPlacedTopic", {
+      displayName: "Orders placed",
+});
+    const ticketsSoldQueue = new sqs.Queue(this, "TicketsSoldQ", {
+      receiveMessageWaitTime: cdk.Duration.seconds(6),
+});
     // Subscriptions
 
     // Filter event types in the SNS subscription lab (Messaging Lab)
