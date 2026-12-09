@@ -94,6 +94,7 @@ export class TicketingStack extends cdk.Stack {
       timeout: cdk.Duration.seconds(15),
       memorySize: 128,
       environment: {
+        TABLE_NAME: ordersTable.tableName,
         REGION: "eu-north-1",
       },
     });
@@ -130,7 +131,15 @@ export class TicketingStack extends cdk.Stack {
       });
     lambdaB.addEventSource(failedEventsSource);
 
+    // From the SNS Fan out pattern lab
+    const ordersEventSource = new events.SqsEventSource(ordersQueue, {
+      batchSize: 5,
+      maxBatchingWindow: cdk.Duration.seconds(5),
+      });
+    lambdaC.addEventSource(ordersEventSource);
     eventsTable.grantReadWriteData(lambdaA);
+    // From the SES service lab
+    ordersTable.grantReadWriteData(lambdaC);
 
     // Output
 
