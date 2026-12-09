@@ -54,8 +54,13 @@ export class TicketingStack extends cdk.Stack {
       displayName: "Ticketing topic",
     });
 
+    // From the Dead-Letter Queue lab
     const ordersQueue = new sqs.Queue(this, "OrdersQ", {
       receiveMessageWaitTime: cdk.Duration.seconds(10),
+    });
+
+    const failedEventsQueue = new sqs.Queue(this, "FailedEventsQ", {
+      receiveMessageWaitTime: cdk.Duration.seconds(6),
     });
 
     // Lambda functions
@@ -117,6 +122,13 @@ export class TicketingStack extends cdk.Stack {
     );
 
     // Permissions
+
+    // From the Dead-Letter Queue lab
+    const failedEventsSource = new events.SqsEventSource(failedEventsQueue, {
+      batchSize: 5,
+      maxBatchingWindow: cdk.Duration.seconds(10),
+      });
+    lambdaB.addEventSource(failedEventsSource);
 
     eventsTable.grantReadWriteData(lambdaA);
 

@@ -15,8 +15,12 @@ for (const record of event.Records) {
   // Read the SNS message and attributes like in addImageMetadata.ts (Messaging Lab)
   const message: Event = JSON.parse(record.Sns.Message);
   const venueType = record.Sns.MessageAttributes.venue_type.Value.toString() as VenueType;
-  const eventType =
-    record.Sns.MessageAttributes.event_type.Value.toString() as EventType;
+  const eventType = record.Sns.MessageAttributes.event_type.Value.toString() as EventType;
+
+  // Reject invalid input like in the dead-letter queue lab
+  if (eventType === "Sport" && venueType === "Theatre") {
+    throw new Error("Sport events cannot be held in a Theatre");
+}
 
   const item: DBEventItem = {
     id: message.id,
